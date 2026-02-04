@@ -1,0 +1,111 @@
+# =============================================================
+# AI Customer Support - Business Configuration Example
+# =============================================================
+# Copy this file to business_config.yaml and customize for your business.
+# This file contains all business-specific settings that the AI will use.
+
+# -----------------
+# Business Identity
+# -----------------
+business:
+  name: "Your Business Name"
+  website: "https://your-website.com"
+  description: "Brief description of your business"
+  logo_emoji: "🏪"  # Used in dashboard and chat
+
+# --------------------
+# Contact Information
+# --------------------
+contact:
+  address: "Your business address"
+  phone: "+1 234 567 8900"
+  email: "info@your-website.com"
+  working_hours: "Mon-Fri 9:00-18:00"
+  social:
+    instagram: "https://instagram.com/yourbusiness"
+    facebook: "https://facebook.com/yourbusiness"
+    twitter: "https://twitter.com/yourbusiness"
+
+# ----------------
+# Products/Services
+# ----------------
+products:
+  categories:
+    - "Category 1"
+    - "Category 2"
+    - "Category 3"
+  types:
+    - "Product Type A"
+    - "Product Type B"
+    - "Service Type C"
+
+# -----------------
+# Business Policies
+# -----------------
+policies:
+  shipping:
+    carrier: "Your Shipping Carrier"
+    free_shipping_limit: 100
+    currency: "USD"
+    delivery_time: "3-5 business days"
+  returns:
+    period_days: 30
+    online_only: false
+    notes: "Items must be unused and in original packaging"
+  payment:
+    cod_available: true
+    credit_card: true
+    installments: false
+
+# -----------------
+# FAQ Definitions
+# -----------------
+# Define common questions and their exact answers.
+# The AI will use these for quick, accurate responses.
+# question_patterns: keywords to match (case-insensitive)
+# answer: the exact response to give
+
+faq:
+  - question_patterns: ["shipping", "carrier", "which"]
+    answer: "We ship with {shipping.carrier}. Delivery takes {shipping.delivery_time}."
+  
+  - question_patterns: ["shipping", "cost", "free"]
+    answer: "Free shipping on orders over {shipping.free_shipping_limit} {currency}. Below that, shipping costs apply."
+  
+  - question_patterns: ["return", "refund"]
+    answer: "We offer returns within {returns.period_days} days. {returns.notes}"
+  
+  - question_patterns: ["payment", "cod", "cash"]
+    answer: "Yes, we accept cash on delivery as well as credit card payments."
+
+# ----------------
+# AI Behavior
+# ----------------
+ai_behavior:
+  language: "en"  # Primary language: en, tr, es, de, fr, etc.
+  tone: "friendly_professional"  # Options: formal, casual, friendly_professional
+  avoid_specific_prices: true  # Don't quote specific prices (prices may change)
+  avoid_product_links: true  # Don't share individual product links
+  max_response_length: 300  # Maximum characters per response
+  
+  # What the AI should do
+  responsibilities:
+    - "Answer product questions"
+    - "Provide shipping and return information"
+    - "Direct customers to appropriate categories"
+    - "Collect customer contact information (name, phone, email)"
+  
+  # What the AI should NOT do
+  restrictions:
+    - "Never quote specific prices"
+    - "Never share individual product links"
+    - "Never make promises about stock availability"
+    - "Never discuss competitor products"
+
+# ----------------
+# Admin Dashboard
+# ----------------
+admin:
+  username: "admin"
+  # Password should be set in .env file for security
+  # ADMIN_PASSWORD=your_secure_password

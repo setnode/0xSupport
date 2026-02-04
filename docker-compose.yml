@@ -1,0 +1,83 @@
+# Erdal Koçyiğit Ayakkabı - AI Müşteri Temsilcisi
+# Docker Compose Konfigürasyonu
+
+version: '3.8'
+
+services:
+  # Ana API Uygulaması
+  api:
+    build: .
+    container_name: ai-customer-service
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=production
+      - DEBUG=false
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./credentials:/app/credentials
+    depends_on:
+      - redis
+    networks:
+      - ai-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Redis - Cache ve Message Queue
+  redis:
+    image: redis:7-alpine
+    container_name: ai-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - ai-network
+    command: redis-server --appendonly yes
+
+  # PostgreSQL - Ana veritabanı (opsiyonel)
+  # postgres:
+  #   image: postgres:15-alpine
+  #   container_name: ai-postgres
+  #   restart: always
+  #   environment:
+  #     POSTGRES_USER: aibot
+  #     POSTGRES_PASSWORD: your_secure_password
+  #     POSTGRES_DB: customer_bot
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   networks:
+  #     - ai-network
+
+  # Nginx - Reverse Proxy (production için)
+  # nginx:
+  #   image: nginx:alpine
+  #   container_name: ai-nginx
+  #   restart: always
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   volumes:
+  #     - ./nginx.conf:/etc/nginx/nginx.conf
+  #     - ./ssl:/etc/nginx/ssl
+  #   depends_on:
+  #     - api
+  #   networks:
+  #     - ai-network
+
+networks:
+  ai-network:
+    driver: bridge
+
+volumes:
+  redis_data:
+  # postgres_data:

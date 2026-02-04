@@ -1,0 +1,46 @@
+# Core dependencies
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-dotenv==1.0.0
+pydantic==2.5.3
+pydantic-settings==2.1.0
+
+# Database
+sqlalchemy==2.0.25
+asyncpg==0.29.0
+redis==5.0.1
+
+# Vector database for RAG
+chromadb==0.4.22
+numpy<2.0  # ChromaDB 0.4.x ile uyumluluk için
+
+# LLM - Google Gemini
+google-genai>=1.0.0
+
+# Web scraping
+beautifulsoup4==4.12.3
+requests==2.31.0
+lxml==5.1.0
+aiohttp==3.9.1
+
+# Telegram
+python-telegram-bot==20.7
+
+# Email
+aiosmtplib==3.0.1
+aiosmtpd==1.4.4.post2
+imapclient==3.0.1
+
+# Google Sheets
+gspread==6.0.0
+google-auth==2.27.0
+google-auth-oauthlib==1.2.0
+
+# Utilities
+httpx==0.25.2
+tenacity==8.2.3
+structlog==24.1.0
+
+# Testing
+pytest==7.4.4
+pytest-asyncio==0.23.3
