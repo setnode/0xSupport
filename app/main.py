@@ -1,7 +1,7 @@
 """
-AI Customer Support - Main FastAPI Application
+0xSupport - Main FastAPI Application
 ===============================================
-Main API that integrates all channel endpoints.
+AI-powered multi-channel customer support with Shelby Protocol storage.
 """
 
 from fastapi import FastAPI, Request, HTTPException
@@ -17,6 +17,7 @@ from app.api.whatsapp import router as whatsapp_router
 from app.api.instagram import router as instagram_router
 from app.api.email import router as email_router, email_handler
 from app.api.telegram import telegram_bot
+from app.api.shelby import router as shelby_router
 from app.rag.retriever import retriever
 from app.admin.routes import router as admin_router
 from app.admin.stats import stats_collector
@@ -50,8 +51,8 @@ async def lifespan(app: FastAPI):
 
 # FastAPI application
 app = FastAPI(
-    title=f"AI Customer Support - {business_config.business_name}",
-    description="AI-powered multi-channel customer service automation system",
+    title=f"0xSupport - {business_config.business_name}",
+    description="AI-powered multi-channel customer support with Shelby Protocol decentralized storage",
     version="2.0.0",
     lifespan=lifespan
 )
@@ -69,6 +70,7 @@ app.add_middleware(
 app.include_router(whatsapp_router, prefix="/api")
 app.include_router(instagram_router, prefix="/api")
 app.include_router(email_router, prefix="/api")
+app.include_router(shelby_router, prefix="/api")
 app.include_router(admin_router)  # Admin dashboard
 
 # Static files (login, dashboard HTML)
@@ -83,7 +85,7 @@ if static_path.exists():
 async def root():
     """API root endpoint - returns system info"""
     return {
-        "name": "AI Customer Support",
+        "name": "0xSupport",
         "version": "2.0.0",
         "business": business_config.business_name,
         "status": "running",
@@ -95,6 +97,7 @@ async def root():
             "whatsapp": "/api/whatsapp/webhook",
             "instagram": "/api/instagram/webhook",
             "email": "/api/email/check",
+            "shelby": "/api/shelby/status",
             "admin": "/admin"
         }
     }
@@ -112,7 +115,8 @@ async def health_check():
             "telegram": telegram_bot.app is not None,
             "whatsapp": "webhook_ready",
             "instagram": "webhook_ready",
-            "email": email_handler.is_configured
+            "email": email_handler.is_configured,
+            "shelby": settings.shelby_enabled
         }
     }
 

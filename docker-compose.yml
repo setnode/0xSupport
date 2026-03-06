@@ -1,4 +1,4 @@
-# Erdal Koçyiğit Ayakkabı - AI Müşteri Temsilcisi
+# 0xSupport - AI Customer Support with Shelby Protocol
 # Docker Compose Konfigürasyonu
 
 version: '3.8'
@@ -14,6 +14,7 @@ services:
     environment:
       - APP_ENV=production
       - DEBUG=false
+      - SHELBY_SERVICE_URL=http://shelby:3001
     env_file:
       - .env
     volumes:
@@ -21,10 +22,30 @@ services:
       - ./credentials:/app/credentials
     depends_on:
       - redis
+      - shelby
     networks:
       - ai-network
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Shelby Protocol Storage Service (Node.js)
+  shelby:
+    build: ./shelby
+    container_name: ai-shelby-storage
+    restart: always
+    ports:
+      - "3001:3001"
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    networks:
+      - ai-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
       interval: 30s
       timeout: 10s
       retries: 3

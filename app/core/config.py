@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     """Main application settings from environment variables"""
     
     # Application
-    app_name: str = "AI Customer Support"
+    app_name: str = "0xSupport"
     app_env: str = "development"
     debug: bool = True
     api_host: str = "0.0.0.0"
@@ -64,6 +64,11 @@ class Settings(BaseSettings):
     # Google Sheets
     google_sheets_credentials_file: Optional[str] = None
     google_sheets_spreadsheet_id: Optional[str] = None
+    
+    # Shelby Protocol
+    shelby_service_url: str = "http://localhost:3001"
+    shelby_enabled: bool = True
+    shelby_auto_backup: bool = False
     
     # Web Scraping
     target_website_url: str = "https://example.com"

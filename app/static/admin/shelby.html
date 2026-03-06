@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shelby Storage - Admin Panel</title>
+    <style>
+        :root {
+            --primary: #c9553d;
+            --primary-dark: #a8412b;
+            --bg: #faf7f5;
+            --card-bg: #ffffff;
+            --text: #2d2320;
+            --text-light: #8b7d75;
+            --border: #e8ddd6;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --info: #2196f3;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            margin-left: 16px;
+            font-size: 0.9rem;
+        }
+
+        .header .nav-links a:hover { color: var(--primary); }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .status-banner {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .status-banner.connected {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            color: #2e7d32;
+        }
+
+        .status-banner.disconnected {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            color: #e65100;
+        }
+
+        .status-banner.error {
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            color: #c62828;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .card h3 {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .section h2 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+
+        .btn-secondary {
+            background: #f5f0ec;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover:not(:disabled) { background: #ebe4de; }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .upload-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .upload-form input[type="text"],
+        .upload-form input[type="number"] {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: var(--bg);
+        }
+
+        .upload-form input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .file-drop {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-drop:hover, .file-drop.drag-over {
+            border-color: var(--primary);
+            background: rgba(201, 85, 61, 0.04);
+        }
+
+        .file-drop .icon { font-size: 2rem; margin-bottom: 8px; }
+        .file-drop .label { color: var(--text-light); font-size: 0.9rem; }
+
+        .blob-list {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .blob-list th {
+            text-align: left;
+            padding: 10px 12px;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .blob-list td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        .blob-list tr:last-child td { border-bottom: none; }
+
+        .blob-list tr:hover { background: #faf7f5; }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-success { background: #e8f5e9; color: #2e7d32; }
+        .badge-warning { background: #fff3e0; color: #e65100; }
+
+        .log-area {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            max-height: 300px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        .log-area .success { color: #4caf50; }
+        .log-area .error { color: #f44336; }
+        .log-area .info { color: #2196f3; }
+        .log-area .warn { color: #ff9800; }
+
+        .account-info {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .account-info dt {
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .account-info dd {
+            word-break: break-all;
+            font-family: monospace;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .grid { grid-template-columns: 1fr; }
+            .btn-group { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔮 Shelby Storage</h1>
+        <div class="nav-links">
+            <a href="/admin/dashboard">← Dashboard</a>
+            <a href="/admin/shelby">Shelby</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Status Banner -->
+        <div id="statusBanner" class="status-banner disconnected">
+            <span id="statusIcon">⏳</span>
+            <span id="statusText">Shelby durumu kontrol ediliyor...</span>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid">
+            <div class="card">
+                <h3>📦 Toplam Blob</h3>
+                <div class="stat-value" id="totalBlobs">-</div>
+                <div class="stat-label">depolanmış dosya</div>
+            </div>
+            <div class="card">
+                <h3>🌐 Ağ</h3>
+                <div class="stat-value" id="network">-</div>
+                <div class="stat-label">Shelby network</div>
+            </div>
+            <div class="card">
+                <h3>📍 Hesap</h3>
+                <div class="stat-value" id="accountShort" style="font-size:0.9rem; word-break:break-all;">-</div>
+                <div class="stat-label">Aptos adresi</div>
+            </div>
+        </div>
+
+        <!-- Account Info -->
+        <div class="section" id="accountSection" style="display:none;">
+            <h2>👤 Hesap Bilgileri</h2>
+            <dl class="account-info">
+                <dt>Adres</dt>
+                <dd id="fullAddress">-</dd>
+                <dt>Ağ</dt>
+                <dd id="networkFull">-</dd>
+                <dt>Explorer</dt>
+                <dd><a id="explorerLink" href="#" target="_blank">Shelby Explorer'da Görüntüle →</a></dd>
+            </dl>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="section">
+            <h2>📤 Dosya Yükle</h2>
+            <div class="upload-form">
+                <div class="file-drop" id="fileDrop" onclick="document.getElementById('fileInput').click()">
+                    <div class="icon">📁</div>
+                    <div class="label" id="fileLabel">Dosya seçmek için tıklayın veya sürükleyin</div>
+                    <input type="file" id="fileInput" style="display:none" onchange="handleFileSelect(event)">
+                </div>
+                <div style="display:flex; gap:12px;">
+                    <input type="text" id="blobNameInput" placeholder="Blob adı (opsiyonel, dosya adı kullanılır)" style="flex:1">
+                    <input type="number" id="expirationInput" value="30" min="1" max="365" style="width:100px" title="Süre (gün)">
+                </div>
+                <button class="btn btn-primary" id="uploadBtn" onclick="uploadFile()" disabled>
+                    📤 Shelby'ye Yükle
+                </button>
+            </div>
+        </div>
+
+        <!-- Backup Section -->
+        <div class="section">
+            <h2>💾 Yedekleme</h2>
+            <p style="color:var(--text-light); margin-bottom:16px; font-size:0.9rem;">
+                Konuşma loglarını, bilgi tabanını ve iş yapılandırmasını Shelby ağında yedekleyin.
+            </p>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="backupConversations()">💬 Konuşmaları Yedekle</button>
+                <button class="btn btn-secondary" onclick="backupKB()">📚 Bilgi Tabanını Yedekle</button>
+                <button class="btn btn-secondary" onclick="backupConfig()">⚙️ Ayarları Yedekle</button>
+                <button class="btn btn-primary" onclick="backupAll()">🔄 Tümünü Yedekle</button>
+            </div>
+        </div>
+
+        <!-- Blob List -->
+        <div class="section">
+            <h2>📋 Depolanan Bloblar</h2>
+            <button class="btn btn-secondary" onclick="loadBlobs()" style="margin-bottom:16px;">🔄 Yenile</button>
+            <div id="blobListContainer">
+                <table class="blob-list">
+                    <thead>
+                        <tr>
+                            <th>Ad</th>
+                            <th>Boyut</th>
+                            <th>Durum</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="blobListBody">
+                        <tr><td colspan="4" style="text-align:center; color:var(--text-light);">Yükleniyor...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="section">
+            <h2>📝 İşlem Logu</h2>
+            <div class="log-area" id="logArea">
+                <div class="info">[Sistem] Shelby admin paneli başlatıldı</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        const API_BASE = '/api/shelby';
+
+        // ==================== Initialization ====================
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkStatus();
+            loadBlobs();
+
+            // File drag & drop
+            const drop = document.getElementById('fileDrop');
+            drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('drag-over'); });
+            drop.addEventListener('dragleave', () => drop.classList.remove('drag-over'));
+            drop.addEventListener('drop', (e) => {
+                e.preventDefault();
+                drop.classList.remove('drag-over');
+                if (e.dataTransfer.files.length > 0) {
+                    selectedFile = e.dataTransfer.files[0];
+                    document.getElementById('fileLabel').textContent = `Seçili: ${selectedFile.name} (${formatSize(selectedFile.size)})`;
+                    document.getElementById('uploadBtn').disabled = false;
+                    if (!document.getElementById('blobNameInput').value) {
+                        document.getElementById('blobNameInput').value = `uploads/${selectedFile.name}`;
+                    }
+                }
+            });
+        });
+
+        // ==================== Status Check ====================
+
+        async function checkStatus() {
+            try {
+                const res = await fetch(`${API_BASE}/status`);
+                const data = await res.json();
+                const banner = document.getElementById('statusBanner');
+                const svc = data.service;
+
+                if (svc.status === 'running' && svc.shelby_configured) {
+                    banner.className = 'status-banner connected';
+                    document.getElementById('statusIcon').textContent = '✅';
+                    document.getElementById('statusText').textContent = `Shelby bağlı — ${svc.network} ağı`;
+                    document.getElementById('network').textContent = svc.network || 'testnet';
+
+                    if (svc.account_address) {
+                        document.getElementById('accountShort').textContent = svc.account_address.slice(0, 10) + '...' + svc.account_address.slice(-8);
+                        document.getElementById('fullAddress').textContent = svc.account_address;
+                        document.getElementById('accountSection').style.display = 'block';
+                        loadAccountInfo();
+                    }
+                } else if (svc.status === 'running') {
+                    banner.className = 'status-banner disconnected';
+                    document.getElementById('statusIcon').textContent = '⚠️';
+                    document.getElementById('statusText').textContent = 'Shelby servisi çalışıyor fakat hesap yapılandırılmamış. .env dosyasına SHELBY_PRIVATE_KEY ekleyin.';
+                } else {
+                    banner.className = 'status-banner error';
+                    document.getElementById('statusIcon').textContent = '❌';
+                    document.getElementById('statusText').textContent = `Shelby servisi: ${svc.error || 'bağlantı kurulamıyor'}`;
+                }
+            } catch (err) {
+                const banner = document.getElementById('statusBanner');
+                banner.className = 'status-banner error';
+                document.getElementById('statusIcon').textContent = '❌';
+                document.getElementById('statusText').textContent = 'Shelby servisine ulaşılamıyor. Servisin çalıştığından emin olun.';
+                addLog('error', `Bağlantı hatası: ${err.message}`);
+            }
+        }
+
+        async function loadAccountInfo() {
+            try {
+                const res = await fetch(`${API_BASE}/status`);
+                const data = await res.json();
+                const svc = data.service;
+
+                if (svc.account_address) {
+                    document.getElementById('networkFull').textContent = svc.network;
+                    document.getElementById('explorerLink').href = `https://explorer.shelby.xyz/testnet/account/${svc.account_address}`;
+                }
+            } catch (err) {
+                addLog('error', 'Hesap bilgileri yüklenemedi');
+            }
+        }
+
+        // ==================== File Operations ====================
+
+        function handleFileSelect(event) {
+            selectedFile = event.target.files[0];
+            if (selectedFile) {
+                document.getElementById('fileLabel').textContent = `Seçili: ${selectedFile.name} (${formatSize(selectedFile.size)})`;
+                document.getElementById('uploadBtn').disabled = false;
+                if (!document.getElementById('blobNameInput').value) {
+                    document.getElementById('blobNameInput').value = `uploads/${selectedFile.name}`;
+                }
+            }
+        }
+
+        async function uploadFile() {
+            if (!selectedFile) return;
+
+            const btn = document.getElementById('uploadBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Yükleniyor...';
+
+            try {
+                const reader = new FileReader();
+                reader.onload = async function(e) {
+                    const base64Data = btoa(String.fromCharCode(...new Uint8Array(e.target.result)));
+                    const blobName = document.getElementById('blobNameInput').value || `uploads/${selectedFile.name}`;
+                    const expDays = parseInt(document.getElementById('expirationInput').value) || 30;
+
+                    const res = await fetch(`${API_BASE}/upload`, {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({
+                            data: base64Data,
+                            blob_name: blobName,
+                            expiration_days: expDays
+                        })
+                    });
+
+                    const data = await res.json();
+
+                    if (data.success) {
+                        addLog('success', `Yüklendi: ${blobName} (${formatSize(selectedFile.size)}) — TX: ${data.transactionHash?.slice(0, 16)}...`);
+                        selectedFile = null;
+                        document.getElementById('fileLabel').textContent = 'Dosya seçmek için tıklayın veya sürükleyin';
+                        document.getElementById('blobNameInput').value = '';
+                        document.getElementById('fileInput').value = '';
+                        loadBlobs();
+                    } else {
+                        addLog('error', `Yükleme hatası: ${data.error || data.message}`);
+                    }
+
+                    btn.disabled = false;
+                    btn.innerHTML = '📤 Shelby\'ye Yükle';
+                };
+                reader.readAsArrayBuffer(selectedFile);
+            } catch (err) {
+                addLog('error', `Yükleme hatası: ${err.message}`);
+                btn.disabled = false;
+                btn.innerHTML = '📤 Shelby\'ye Yükle';
+            }
+        }
+
+        // ==================== Blob List ====================
+
+        async function loadBlobs() {
+            try {
+                const res = await fetch(`${API_BASE}/blobs`);
+                const data = await res.json();
+
+                document.getElementById('totalBlobs').textContent = data.count || 0;
+
+                const tbody = document.getElementById('blobListBody');
+
+                if (!data.blobs || data.blobs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-light);">Henüz blob yok</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.blobs.map(blob => `
+                    <tr>
+                        <td><strong>${blob.name || 'İsimsiz'}</strong></td>
+                        <td>${blob.size ? formatSize(blob.size) : '-'}</td>
+                        <td><span class="badge badge-success">Aktif</span></td>
+                        <td>
+                            <button class="btn btn-secondary" style="padding:4px 10px; font-size:0.8rem;" onclick="downloadBlob('${blob.name}')">📥 İndir</button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            } catch (err) {
+                document.getElementById('blobListBody').innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--danger);">Hata: ${err.message}</td></tr>`;
+            }
+        }
+
+        async function downloadBlob(name) {
+            window.open(`${API_BASE}/download/${name}`, '_blank');
+        }
+
+        // ==================== Backup Operations ====================
+
+        async function backupConversations() {
+            addLog('info', 'Konuşmalar yedekleniyor...');
+            try {
+                const res = await fetch(`${API_BASE}/backup/conversations`, {method: 'POST'});
+                const data = await res.json();
+                if (data.success || data.message) {
+                    addLog('success', `Konuşma yedeği: ${data.message || data.blobName || 'başarılı'}`);
+                } else {
+                    addLog('error', `Yedekleme hatası: ${data.error}`);
+                }
+            } catch (err) { addLog('error', `Hata: ${err.message}`); }
+            loadBlobs();
+        }
+
+        async function backupKB() {
+            addLog('info', 'Bilgi tabanı yedekleniyor...');
+            try {
+                const res = await fetch(`${API_BASE}/backup/knowledge-base`, {method: 'POST'});
+                const data = await res.json();
+                if (data.success || data.message) {
+                    addLog('success', `KB yedeği: ${data.message || data.blobName || 'başarılı'}`);
+                } else {
+                    addLog('error', `Yedekleme hatası: ${data.error}`);
+                }
+            } catch (err) { addLog('error', `Hata: ${err.message}`); }
+            loadBlobs();
+        }
+
+        async function backupConfig() {
+            addLog('info', 'Ayarlar yedekleniyor...');
+            try {
+                const res = await fetch(`${API_BASE}/backup/config`, {method: 'POST'});
+                const data = await res.json();
+                if (data.success || data.message) {
+                    addLog('success', `Ayar yedeği: ${data.message || data.blobName || 'başarılı'}`);
+                } else {
+                    addLog('error', `Yedekleme hatası: ${data.error}`);
+                }
+            } catch (err) { addLog('error', `Hata: ${err.message}`); }
+            loadBlobs();
+        }
+
+        async function backupAll() {
+            addLog('info', 'Tüm veriler yedekleniyor...');
+            try {
+                const res = await fetch(`${API_BASE}/backup/all`, {method: 'POST'});
+                const data = await res.json();
+                if (data.success) {
+                    addLog('success', 'Tüm yedeklemeler başarılı!');
+                } else {
+                    addLog('warn', 'Bazı yedeklemeler başarısız olabilir');
+                }
+                const results = data.backup_results || {};
+                for (const [key, val] of Object.entries(results)) {
+                    if (val.error) addLog('error', `${key}: ${val.error}`);
+                    else if (val.blobName) addLog('success', `${key}: ${val.blobName}`);
+                    else if (val.message) addLog('info', `${key}: ${val.message}`);
+                }
+            } catch (err) { addLog('error', `Hata: ${err.message}`); }
+            loadBlobs();
+        }
+
+        // ==================== Utilities ====================
+
+        function addLog(type, message) {
+            const area = document.getElementById('logArea');
+            const timestamp = new Date().toLocaleTimeString('tr-TR');
+            const icons = {success: '✅', error: '❌', info: 'ℹ️', warn: '⚠️'};
+            area.innerHTML += `\n<div class="${type}">[${timestamp}] ${icons[type] || ''} ${message}</div>`;
+            area.scrollTop = area.scrollHeight;
+        }
+
+        function formatSize(bytes) {
+            if (!bytes) return '-';
+            const units = ['B', 'KB', 'MB', 'GB'];
+            let i = 0;
+            while (bytes >= 1024 && i < units.length - 1) { bytes /= 1024; i++; }
+            return `${bytes.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+        }
+    </script>
+</body>
+</html>

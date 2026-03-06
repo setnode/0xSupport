@@ -72,6 +72,16 @@ async def dashboard_page(request: Request, username: str = Depends(get_current_u
     return HTMLResponse(content="<h1>Dashboard page not found</h1>", status_code=500)
 
 
+@router.get("/shelby", response_class=HTMLResponse)
+async def shelby_page(request: Request, username: str = Depends(get_current_user)):
+    """Shelby Storage management page"""
+    from pathlib import Path
+    shelby_html = Path(__file__).parent.parent / "static" / "admin" / "shelby.html"
+    if shelby_html.exists():
+        return HTMLResponse(content=shelby_html.read_text(encoding="utf-8"))
+    return HTMLResponse(content="<h1>Shelby page not found</h1>", status_code=500)
+
+
 # ============== API Routes ==============
 
 @router.post("/api/login")

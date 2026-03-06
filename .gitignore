@@ -74,3 +74,13 @@ coverage.xml
 
 # ChromaDB
 chroma_db/
+
+# Node.js (Shelby microservice)
+node_modules/
+shelby/dist/
+shelby/node_modules/
+*.tsbuildinfo
+
+# Hermes (dev files)
+hermes_*.md
+hermes_*.txt
